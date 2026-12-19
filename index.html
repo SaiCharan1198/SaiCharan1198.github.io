@@ -30,6 +30,15 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.02;margin:14px 0;letter-spacing:
 .card a{color:#4ade80;word-break:break-word}.muted{color:#a7c4ae}.term{background:rgba(0,0,0,.82);border:1px solid #166534;border-radius:14px;padding:18px;font-family:monospace;white-space:pre-wrap;color:#86efac;margin:24px 0}
 .stat{text-align:left}.stat .label{letter-spacing:.18em;color:#86efac;font-family:monospace}.stat .num{font-size:64px;font-weight:900;color:#00ff9c;line-height:1}ul{padding-left:20px}li{margin:7px 0}
 footer{color:#7a9a82;padding-top:36px;text-align:center}
+.kicker{letter-spacing:.22em;color:#86efac;font-family:monospace;font-size:13px}
+.terminal{background:rgba(0,0,0,.9);border:1px solid #166534;border-radius:16px;overflow:hidden;box-shadow:0 0 40px rgba(0,255,156,.15);margin:24px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.termbar{display:flex;gap:8px;align-items:center;background:rgba(0,40,18,.8);padding:12px 16px;border-bottom:1px solid #166534}
+.tdot{width:13px;height:13px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
+.termbody{padding:18px;min-height:340px;max-height:520px;overflow-y:auto;color:#86efac;white-space:pre-wrap;word-break:break-word}
+.termbody a{color:#00ff9c}
+.termline{display:flex;gap:8px;align-items:center;padding:0 18px 18px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.prompt{color:#00ff9c;white-space:nowrap}
+#termInput{flex:1;background:transparent;border:0;outline:0;color:#d7ffe2;font:inherit;caret-color:#00ff9c}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.photo{max-width:260px}}
 </style>
 </head>
@@ -38,7 +47,7 @@ footer{color:#7a9a82;padding-top:36px;text-align:center}
 <div class="statusbar" aria-label="System status"><span class="dot">●</span> SYSTEM ONLINE | LUCAN, DUBLIN <span id="clock">--:--:--</span> | 53.36°N 6.45°W</div>
 <div class="wrap">
 <nav><a class="logo" href="#about" data-tab="about">gsaicharan.com</a><div class="tabs" role="tablist">
-<button class="tab active" data-tab="about">About</button><button class="tab" data-tab="experience">Experience</button><button class="tab" data-tab="skills">Skills</button><button class="tab" data-tab="projects">Projects</button><button class="tab" data-tab="contact">Contact</button>
+<button class="tab active" data-tab="about">About</button><button class="tab" data-tab="experience">Experience</button><button class="tab" data-tab="skills">Skills</button><button class="tab" data-tab="projects">Projects</button><button class="tab" data-tab="terminal">Terminal</button><button class="tab" data-tab="contact">Contact</button>
 </div></nav>
 
 <section class="view active" id="view-about">
@@ -94,6 +103,16 @@ sai@trust-safety:~$ status
 <div class="card"><h3>Personal Portfolio</h3><p class="muted">This site — gsaicharan.com on GitHub Pages.</p><p><a href="https://github.com/SaiCharan1198/SaiCharan1198.github.io">View source on GitHub</a></p></div>
 </div></section>
 
+<section class="view" id="view-terminal">
+<div class="kicker">INTERACTIVE</div>
+<h2>Terminal</h2>
+<p>Prefer the keyboard? Explore the site by command — try 'help'.</p>
+<div class="terminal" id="terminalBox">
+<div class="termbar"><span class="tdot red"></span><span class="tdot yellow"></span><span class="tdot green"></span></div>
+<div class="termbody" id="termOutput">Welcome to gsaicharan.com — type 'help' to see available commands.</div>
+<div class="termline"><span class="prompt">visitor@gsaicharan:~$</span><input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input"></div>
+</div></section>
+
 <section class="view" id="view-contact">
 <h2>Let's talk</h2>
 <p>I'm open to Trust &amp; Safety, risk operations and security roles in Ireland. The fastest way to reach me is email.</p>
@@ -112,9 +131,30 @@ function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFo
 (function(){var periods=[[new Date(2023,2,23),new Date(2024,8,5)],[new Date(2025,0,1),new Date()]];var ms=periods.reduce(function(sum,p){return sum+Math.max(0,p[1]-p[0]);},0);var years=ms/(365.25*24*60*60*1000);document.getElementById('expYears').textContent=Math.floor(years)+'+';})();
 const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*<>';
 function scramble(el){const target=el.dataset.text;let frame=0;const total=28;clearInterval(el._t);el._t=setInterval(()=>{frame++;const settled=Math.floor(target.length*frame/total);el.textContent=target.split('').map((c,i)=>i<settled||c===' '?c:chars[Math.floor(Math.random()*chars.length)]).join('');if(frame>=total){el.textContent=target;clearInterval(el._t);}},40);}
-function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));history.replaceState(null,'','#'+name);document.querySelectorAll('#view-'+name+' .scramble').forEach(scramble);window.scrollTo({top:0});}
+function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));history.replaceState(null,'','#'+name);document.querySelectorAll('#view-'+name+' .scramble').forEach(scramble);window.scrollTo({top:0});if(name==='terminal'){setTimeout(()=>document.getElementById('termInput').focus(),50);}}
 document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();show(el.dataset.tab);}));
-const start=(location.hash||'#about').slice(1);show(['about','experience','skills','projects','contact'].includes(start)?start:'about');
+const start=(location.hash||'#about').slice(1);show(['about','experience','skills','projects','terminal','contact'].includes(start)?start:'about');
+const termOut=document.getElementById('termOutput'),termIn=document.getElementById('termInput');let termHistory=[],histIdx=-1;
+const helpText="Available commands:\n  help       — Show available commands\n  whoami     — Who Sai is\n  skills     — Skills\n  experience — Work experience\n  projects   — MSc project + presentation\n  education  — Education\n  contact    — Contact details (opens Contact view)\n  linkedin   — Open LinkedIn\n  github     — Open GitHub\n  status     — System status\n  hire       — Why get in touch\n  clear      — Clear the terminal\n  easteregg  — A small surprise";
+function termPrint(html){const d=document.createElement('div');d.innerHTML=html;termOut.appendChild(d);termOut.scrollTop=termOut.scrollHeight;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function runCommand(raw){const cmd=raw.trim().toLowerCase();termPrint('<span class="prompt">visitor@gsaicharan:~$</span> '+esc(raw));if(!cmd)return;switch(cmd){
+case 'help':termPrint(esc(helpText));break;
+case 'whoami':termPrint('Sai Charan Ganipisetty, Trust, Safety &amp; Risks Operations Analyst, MSc Cybersecurity, Dublin');break;
+case 'skills':termPrint('Trust &amp; Safety, policy enforcement, CCTV/access management, MSc basics (network security, cryptography, digital forensics, basic SQL/Python)');break;
+case 'experience':termPrint('GreenByte Hyderabad Mar 2023–Sep 2024; Bidvest Noonan Dublin Jan 2025–present');break;
+case 'projects':termPrint('Machine Learning-Assisted Risk Scoring for Zero Trust Access Control in GitLab-Managed Services (MSc project) — <a href="Zero-Trust-ML-Risk-Scoring-Project.pptx">Download presentation (PPTX)</a> · <a href="https://github.com/SaiCharan1198/Risk-Based-Authentication-System-for-Zero-Trust-GitLab-Security">GitHub repository</a>');break;
+case 'education':termPrint('MSc Cybersecurity, Dublin Business School 2026; BBA');break;
+case 'contact':termPrint('Email: saicharang1198@gmail.com\nPhone: +353 87 116 2749\nLinkedIn: linkedin.com/in/saicharan-ganipisetty\nGitHub: github.com/SaiCharan1198\nLocation: Dublin, Ireland');setTimeout(()=>show('contact'),900);break;
+case 'linkedin':termPrint('Opening LinkedIn…');window.open('https://www.linkedin.com/in/saicharan-ganipisetty','_blank');break;
+case 'github':termPrint('Opening GitHub…');window.open('https://github.com/SaiCharan1198','_blank');break;
+case 'status':termPrint('● SYSTEM ONLINE — Lucan, Dublin — Stamp 1G');break;
+case 'hire':termPrint('Why you should get in touch: Trust &amp; Safety + security operations experience, MSc Cybersecurity, based in Dublin on Stamp 1G, open to roles.');break;
+case 'clear':termOut.innerHTML='';break;
+case 'easteregg':termPrint('Wake up, visitor… the matrix has you. Follow the green prompt. ● SYSTEM ONLINE');break;
+default:termPrint("command not found — type 'help'");}}
+termIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=termIn.value;if(v.trim()){termHistory.push(v);histIdx=termHistory.length;}runCommand(v);termIn.value='';}else if(e.key==='ArrowUp'){e.preventDefault();if(histIdx>0){histIdx--;termIn.value=termHistory[histIdx]||'';}}else if(e.key==='ArrowDown'){e.preventDefault();if(histIdx<termHistory.length-1){histIdx++;termIn.value=termHistory[histIdx];}else{histIdx=termHistory.length;termIn.value='';}}});
+document.getElementById('terminalBox').addEventListener('click',()=>termIn.focus());
 const c=document.getElementById('bg'),x=c.getContext('2d');let w,h,cols,drops;function size(){w=c.width=innerWidth;h=c.height=innerHeight;cols=Math.floor(w/18);drops=Array(cols).fill(0);}size();addEventListener('resize',size);setInterval(()=>{x.fillStyle='rgba(3,8,5,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff9c';x.font='16px monospace';drops.forEach((y,i)=>{x.fillText('01アイウエオカキクケコ'[Math.floor(Math.random()*12)],i*18,y*18);drops[i]=y*18>h&&Math.random()>.976?0:y+1;});},70);
 </script>
 </body>
